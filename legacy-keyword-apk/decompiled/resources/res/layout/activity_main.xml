@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:orientation="vertical" android:padding="20dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="24sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/app_name"/>
+        <TextView android:textSize="13sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="通知包含关键词 → 循环响铃；按音量键停止"/>
+        <View android:background="#33000000" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:layout_marginBottom="16dp"/>
+        <Switch android:textSize="16sp" android:id="@+id/sw_enabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:checked="true" android:text="启用提醒"/>
+        <TextView android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="匹配规则（标题 + 正文 都命中才触发）"/>
+        <LinearLayout android:orientation="vertical" android:id="@+id/rules_container" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/btn_add_rule" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="＋ 添加一条规则"/>
+        <TextView android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="标题留空 = 任意发送者；同一栏里多个词用逗号分隔（命中任意一个即可），标题与正文之间是「都要满足」。多条规则之间，任意一条成立就提醒。"/>
+        <Switch android:textSize="16sp" android:id="@+id/sw_ignore_case" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:checked="true" android:text="英文关键词忽略大小写"/>
+        <Switch android:textSize="16sp" android:id="@+id/sw_alarm" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="静音/震动模式也用闹钟音量和通道响"/>
+        <TextView android:textSize="12sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="注意：开启后即使手机静音也会响，按音量键仍然可以停止"/>
+        <View android:background="#33000000" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:layout_marginBottom="8dp"/>
+        <TextView android:textSize="14sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="后台存活（不生效/不响的先查这里）"/>
+        <Switch android:textSize="16sp" android:id="@+id/sw_keepalive" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:checked="true" android:text="保持后台运行（前台服务，防被系统冻结）"/>
+        <Button android:id="@+id/btn_battery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="关闭电池优化（推荐，ColorOS 还要允许自启动）"/>
+        <View android:background="#33000000" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:layout_marginBottom="8dp"/>
+        <TextView android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="提示音（触发后一直循环，按音量键停止）"/>
+        <Button android:id="@+id/btn_pick" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="选择系统铃声"/>
+        <Button android:id="@+id/btn_pick_file" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="从文件选择本地音乐（任意格式）"/>
+        <TextView android:textSize="13sp" android:id="@+id/tv_ringtone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="（未选择，使用系统默认通知音）"/>
+        <Button android:id="@+id/btn_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="试听（按音量键或停止按钮结束）"/>
+        <TextView android:textSize="14sp" android:id="@+id/tv_acc_status" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="音量键停止：未开启（点这里去开启无障碍服务）"/>
+        <TextView android:textSize="14sp" android:id="@+id/tv_notify_status" android:paddingTop="8dp" android:paddingBottom="8dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="通知监听：未开启（点这里开启，这是最可靠的拦截方式）"/>
+        <Button android:id="@+id/btn_stop" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="停止当前提醒"/>
+        <Button android:id="@+id/btn_save" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="保存"/>
+        <View android:background="#33000000" android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="20dp" android:layout_marginBottom="8dp"/>
+        <TextView android:textSize="16sp" android:textStyle="bold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="诊断（不生效时先看这里）"/>
+        <TextView android:textSize="13sp" android:id="@+id/tv_diag" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textIsSelectable="true"/>
+        <Button android:id="@+id/btn_diag_refresh" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="刷新诊断"/>
+        <Button android:id="@+id/btn_poll" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="问微信：你现在有几条通知"/>
+        <TextView android:textSize="13sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="自检：不经过微信，直接验证「匹配 + 播放」这条链路"/>
+        <EditText android:textSize="14sp" android:id="@+id/et_test_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:hint="测试标题：发送者/群名（可留空）" android:inputType="text"/>
+        <EditText android:textSize="14sp" android:id="@+id/et_test" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:hint="例：张三 那个合同发我一下" android:inputType="text"/>
+        <Button android:id="@+id/btn_test" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="测试匹配"/>
+        <TextView android:textSize="12sp" android:id="@+id/tv_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/hint_usage" android:lineSpacingExtra="4dp"/>
+    </LinearLayout>
+</ScrollView>

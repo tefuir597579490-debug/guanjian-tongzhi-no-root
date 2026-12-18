@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 注入作用域：系统框架（system_server 的通知管理） -->
+    <string-array name="xposedscope">
+        <item>android</item>
+    </string-array>
+</resources>

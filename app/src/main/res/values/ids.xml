@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tv_rule_index" type="id" />
+    <item name="et_rule_title" type="id" />
+    <item name="et_rule_body" type="id" />
+    <item name="btn_rule_delete" type="id" />
+</resources>

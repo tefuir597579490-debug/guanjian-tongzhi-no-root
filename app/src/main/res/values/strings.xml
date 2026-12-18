@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">关键词通知</string>
+    <string name="xposed_desc">钩住系统通知管理，目标应用发通知时按规则用自定义铃声提醒。无需保后台、电池优化或自启动。</string>
+    <string name="accessibility_desc">用于在铃声循环提醒时，拦截音量键按下并停止提醒。</string>
+</resources>

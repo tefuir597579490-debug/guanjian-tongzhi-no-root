@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <public type="drawable" name="ic_launcher" id="0x7f020000" />
+    <public type="drawable" name="ic_stat" id="0x7f020001" />
+    <public type="layout" name="activity_main" id="0x7f030000" />
+    <public type="layout" name="item_rule" id="0x7f030001" />
+    <public type="xml" name="accessibility_service_config" id="0x7f040000" />
+    <public type="array" name="xposed_scope" id="0x7f050000" />
+    <public type="string" name="app_name" id="0x7f060000" />
+    <public type="string" name="acc_desc" id="0x7f060001" />
+    <public type="string" name="hint_usage" id="0x7f060002" />
+    <public type="id" name="sw_enabled" id="0x7f070000" />
+    <public type="id" name="rules_container" id="0x7f070001" />
+    <public type="id" name="btn_add_rule" id="0x7f070002" />
+    <public type="id" name="sw_ignore_case" id="0x7f070003" />
+    <public type="id" name="sw_alarm" id="0x7f070004" />
+    <public type="id" name="sw_keepalive" id="0x7f070005" />
+    <public type="id" name="btn_battery" id="0x7f070006" />
+    <public type="id" name="btn_pick" id="0x7f070007" />
+    <public type="id" name="btn_pick_file" id="0x7f070008" />
+    <public type="id" name="tv_ringtone" id="0x7f070009" />
+    <public type="id" name="btn_preview" id="0x7f07000a" />
+    <public type="id" name="tv_acc_status" id="0x7f07000b" />
+    <public type="id" name="tv_notify_status" id="0x7f07000c" />
+    <public type="id" name="btn_stop" id="0x7f07000d" />
+    <public type="id" name="btn_save" id="0x7f07000e" />
+    <public type="id" name="tv_diag" id="0x7f07000f" />
+    <public type="id" name="btn_diag_refresh" id="0x7f070010" />
+    <public type="id" name="btn_poll" id="0x7f070011" />
+    <public type="id" name="et_test_title" id="0x7f070012" />
+    <public type="id" name="et_test" id="0x7f070013" />
+    <public type="id" name="btn_test" id="0x7f070014" />
+    <public type="id" name="tv_hint" id="0x7f070015" />
+    <public type="id" name="tv_rule_index" id="0x7f070016" />
+    <public type="id" name="btn_rule_delete" id="0x7f070017" />
+    <public type="id" name="et_rule_title" id="0x7f070018" />
+    <public type="id" name="et_rule_body" id="0x7f070019" />
+</resources>
