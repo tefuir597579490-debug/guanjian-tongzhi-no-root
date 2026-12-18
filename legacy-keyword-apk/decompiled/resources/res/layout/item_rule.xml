@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:paddingTop="10dp" android:paddingBottom="4dp" android:layout_width="match_parent" android:layout_height="wrap_content">
-    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
-        <TextView android:textSize="14sp" android:textStyle="bold" android:id="@+id/tv_rule_index" android:layout_width="0dp" android:layout_height="wrap_content" android:text="规则 1" android:layout_weight="1"/>
-        <Button android:id="@+id/btn_rule_delete" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp" android:text="删除"/>
-    </LinearLayout>
-    <EditText android:textSize="15sp" android:id="@+id/et_rule_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="标题：发送者/群名（留空=任意发送者）" android:inputType="text"/>
-    <EditText android:textSize="15sp" android:id="@+id/et_rule_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="正文关键词（逗号分隔，命中任意一个即可）" android:inputType="text"/>
-</LinearLayout>
