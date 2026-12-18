@@ -1,5 +1,8 @@
 # 关键词通知（免 Root 版）
 
+> **📦 下载 APK：** [v4.0 · wx-antirevoke-v1.0.apk](https://github.com/tefuir597579490-debug/guanjian-tongzhi-no-root/releases/download/v4.0/wx-antirevoke-v1.0.apk)
+> （Release 页面：https://github.com/tefuir597579490-debug/guanjian-tongzhi-no-root/releases/tag/v4.0 ；仓库内副本：`dist/wx-antirevoke-v1.0.apk`）
+
 一个**纯通知监听**的关键词提醒工具：系统通知监听服务捕获目标应用的通知 → 按「标题（发送者/群名）+ 正文关键词」匹配 → 命中后用**自定义铃声**提醒。
 
 > **不需要 Root，不需要 LSPosed / Xposed，不需要注入系统进程。**
