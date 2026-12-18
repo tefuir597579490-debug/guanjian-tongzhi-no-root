@@ -77,7 +77,6 @@ public final class AppUtils {
         context.getSharedPreferences(KwConfig.PREFS, 0).edit()
                 .putString(KwConfig.KEY_TARGET_APPS, array.toString())
                 .apply();
-        ConfigPublisher.publish(context);
     }
 
     public static boolean isTarget(Context context, String pkg) {
@@ -86,60 +85,31 @@ public final class AppUtils {
 
     // ---------------- 权限状态 ----------------
 
-    /** LSPosed 钩子是否已注入 system_server（钩子写 Settings.Global 标记）。 */
-    public static boolean moduleActive(Context context) {
+    /** 通知监听是否已授权（唯一拦截入口，必需）。 */
+    public static boolean notificationAccessEnabled(Context context) {
         try {
-            String v = Settings.Global.getString(context.getContentResolver(),
-                    KwConfig.KEY_HOOKED_AT);
-            return v != null && !v.isEmpty();
+            String enabled = Settings.Secure.getString(
+                    context.getContentResolver(), "enabled_notification_listeners");
+            if (enabled != null && !enabled.isEmpty()) {
+                String pkg = context.getPackageName();
+                return enabled.contains(pkg + "/" + WxNotificationListener.class.getName())
+                        || enabled.contains(pkg + "/.WxNotificationListener");
+            }
+        } catch (Throwable ignored) {
+            // 忽略
+        }
+        return false;
+    }
+
+    /** 电池优化是否已豁免。 */
+    public static boolean batteryExempt(Context context) {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager)
+                    context.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(context.getPackageName());
         } catch (Throwable ignored) {
             return false;
         }
-    }
-
-    /** LSPosed 激活时间（0 = 未激活）。 */
-    public static long hookedAt(Context context) {
-        try {
-            String v = Settings.Global.getString(context.getContentResolver(),
-                    KwConfig.KEY_HOOKED_AT);
-            return v == null || v.isEmpty() ? 0L : Long.parseLong(v);
-        } catch (Throwable ignored) {
-            return 0L;
-        }
-    }
-
-    /** Root 是否可用（缓存结果，避免每次检测都弹授权）。 */
-    private static volatile Boolean rootCached;
-
-    public static boolean hasRoot() {
-        Boolean cached = rootCached;
-        if (cached != null) {
-            return cached;
-        }
-        boolean ok = false;
-        Process process = null;
-        try {
-            process = Runtime.getRuntime().exec(new String[]{"su", "-c", "id"});
-            if (process.waitFor(1500, java.util.concurrent.TimeUnit.MILLISECONDS)) {
-                java.io.BufferedReader reader = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(process.getInputStream()));
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    if (line.contains("uid=0")) {
-                        ok = true;
-                        break;
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-            // 无 root
-        } finally {
-            if (process != null) {
-                process.destroy();
-            }
-        }
-        rootCached = ok;
-        return ok;
     }
 
     /** 通知权限（发提醒通知用）。 */

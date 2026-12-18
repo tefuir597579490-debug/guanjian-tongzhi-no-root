@@ -170,14 +170,17 @@ public final class NotifyPage {
     }
 
     private void updateStatus() {
-        boolean hooked = AppUtils.moduleActive(activity);
+        boolean granted = AppUtils.notificationAccessEnabled(activity);
         SharedPreferences prefs = activity.getSharedPreferences(KwConfig.PREFS, 0);
+        long at = prefs.getLong(KwConfig.DIAG_LISTENER_AT, 0L);
         int limit = KwNotifyStore.limit(activity);
         String tail = "保留 " + (limit == 0 ? "全部" : limit + " 条");
-        if (!hooked) {
-            status.setText("LSPosed 未激活 · 点这里去开启 · " + tail);
+        if (!granted) {
+            status.setText("通知监听未开启 · 点这里开启 · " + tail);
+        } else if (at == 0) {
+            status.setText("已授权，服务连接中… · " + tail);
         } else {
-            status.setText("已生效 " + KwDiag.formatTime(AppUtils.hookedAt(activity)) + " · " + tail);
+            status.setText("监听中 " + KwDiag.formatTime(at) + " · " + tail);
         }
     }
 

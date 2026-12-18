@@ -39,7 +39,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        SysTone.prepare(this);
 
         Ui.applyTheme(this);
         AlertCenter.requestStop(this);
@@ -213,14 +212,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        ConfigPublisher.publish(this);
         AlertCenter.requestStop(this);
         updateTabs(current);
     }
 
     @Override
     protected void onPause() {
-        ConfigPublisher.publish(this);
         super.onPause();
         AlertCenter.requestStop(this);
     }

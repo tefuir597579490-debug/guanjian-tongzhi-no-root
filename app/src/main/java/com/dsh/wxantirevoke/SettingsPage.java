@@ -59,8 +59,8 @@ public final class SettingsPage {
         // 权限状态
         LinearLayout permCard = card(activity);
         root.addView(permCard, Ui.lp(0, Ui.dp(activity, 12)));
-        String[] names = {"LSPosed 模块（系统框架）", "Root 权限（可选）",
-                "通知权限（发提醒）", "无障碍（音量键停止，可选）"};
+        String[] names = {"通知监听（必需）", "通知权限（发提醒）",
+                "无障碍（音量键停止，可选）", "电池优化（可选）"};
         for (int i = 0; i < names.length; i++) {
             if (i > 0) {
                 permCard.addView(Ui.line(activity), Ui.lp(0, 0));
@@ -113,7 +113,6 @@ public final class SettingsPage {
             @Override
             public void onCheckedChanged(GlassSwitch view, boolean checked) {
                 prefs.edit().putBoolean(KwConfig.KEY_DARK_THEME, checked).apply();
-                ConfigPublisher.publish(activity);
                 activity.recreate();
             }
         });
@@ -142,28 +141,28 @@ public final class SettingsPage {
     }
 
     public void refresh() {
-        boolean hooked = AppUtils.moduleActive(activity);
-        boolean root = AppUtils.hasRoot();
+        boolean nls = AppUtils.notificationAccessEnabled(activity);
         boolean notif = AppUtils.notificationsEnabled(activity);
         boolean acc = AppUtils.accessibilityEnabled(activity);
+        boolean bat = AppUtils.batteryExempt(activity);
 
         String[] texts = {
-                hooked ? "已激活" : "未激活",
-                root ? "已授予" : "未授予",
+                nls ? "已授予" : "未授予",
                 notif ? "已授予" : "未授予",
                 acc ? "已授予" : "未授予",
+                bat ? "已授予" : "未授予",
         };
         int[] bgs = {
-                hooked ? Ui.HIT_BG : Ui.DANGER_BG,
-                root ? Ui.HIT_BG : Ui.CARD_LIGHT,
+                nls ? Ui.HIT_BG : Ui.DANGER_BG,
                 notif ? Ui.HIT_BG : Ui.DANGER_BG,
                 acc ? Ui.HIT_BG : Ui.CARD_LIGHT,
+                bat ? Ui.HIT_BG : Ui.CARD_LIGHT,
         };
         int[] fgs = {
-                hooked ? Ui.HIT : Ui.DANGER,
-                root ? Ui.HIT : Ui.SUB,
+                nls ? Ui.HIT : Ui.DANGER,
                 notif ? Ui.HIT : Ui.DANGER,
                 acc ? Ui.HIT : Ui.SUB,
+                bat ? Ui.HIT : Ui.SUB,
         };
         for (int i = 0; i < statusBadges.length; i++) {
             if (statusBadges[i] == null) {
@@ -206,9 +205,9 @@ public final class SettingsPage {
         });
 
         int iconRes = index == 0 ? R.drawable.ic_check
-                : index == 1 ? R.drawable.ic_autostart
-                : index == 2 ? R.drawable.ic_bell
-                : R.drawable.ic_volume;
+                : index == 1 ? R.drawable.ic_bell
+                : index == 2 ? R.drawable.ic_volume
+                : R.drawable.ic_battery;
         ImageView icon = new ImageView(activity);
         icon.setImageResource(iconRes);
         icon.setColorFilter(Ui.ACCENT);
@@ -231,16 +230,18 @@ public final class SettingsPage {
     private void openPermission(int index) {
         try {
             if (index == 0) {
-                openLsposed();
+                activity.startActivity(new Intent(
+                        Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             } else if (index == 1) {
-                android.widget.Toast.makeText(activity,
-                        "Root 为可选项：未授予也能正常使用，授予后兼容性更好",
-                        android.widget.Toast.LENGTH_LONG).show();
-            } else if (index == 2) {
                 activity.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, activity.getPackageName()));
-            } else {
+            } else if (index == 2) {
                 activity.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            } else {
+                Intent intent = new Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                activity.startActivity(intent);
             }
         } catch (Throwable ignored) {
             try {
@@ -250,25 +251,6 @@ public final class SettingsPage {
                 // 忽略
             }
         }
-    }
-
-    /** 打开 LSPosed 管理器（未安装则提示）。 */
-    private void openLsposed() {
-        String[] pkgs = {"org.lsposed.manager", "org.meowcat.edxposed.manager"};
-        for (String pkg : pkgs) {
-            Intent intent = activity.getPackageManager().getLaunchIntentForPackage(pkg);
-            if (intent != null) {
-                try {
-                    activity.startActivity(intent);
-                    return;
-                } catch (Throwable ignored) {
-                    // 试下一个
-                }
-            }
-        }
-        android.widget.Toast.makeText(activity,
-                "未找到 LSPosed 管理器：请安装 LSPosed，并在作用域中勾选「系统框架」",
-                android.widget.Toast.LENGTH_LONG).show();
     }
 
     private void openAutoStart() {

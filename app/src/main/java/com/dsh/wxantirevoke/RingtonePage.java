@@ -207,8 +207,6 @@ public final class RingtonePage {
                 .apply();
         KwPrefs.invalidate();
         // 异步重建渠道 + 重新登记铃声（含清理上一份缓存）
-        SysTone.prepare(activity);
-        ConfigPublisher.publish(activity);
     }
 
     public void refresh() {
@@ -231,8 +229,7 @@ public final class RingtonePage {
                     && !prefs.getString(KwConfig.KEY_RINGTONE_B64, "").isEmpty();
             if (!hasPath && !hasB64) {
                 RingtoneStore.ensureReadableCopy(activity, local);
-                ConfigPublisher.publish(activity);
-            }
+                    }
         } catch (Throwable ignored) {
             // 忽略
         }

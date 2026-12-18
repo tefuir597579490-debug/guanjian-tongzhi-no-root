@@ -141,7 +141,6 @@ public final class AlertCenter {
     public static void requestStop(Context context) {
         stopLocal(context);
         // 提醒现在由 system_server 负责，必须广播让它也停下
-        SysAlert.broadcastStop(context);
     }
 
     /** 只停本进程内的响铃（不广播，避免自己触发自己）。 */

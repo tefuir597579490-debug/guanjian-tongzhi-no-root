@@ -1,6 +1,5 @@
 # 构建中间产物
 build/
-dist/
 
 # 旧版本/反编译产物
 legacy-keyword-apk/

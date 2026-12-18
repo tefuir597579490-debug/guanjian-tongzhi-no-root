@@ -224,7 +224,6 @@ public final class RulePage {
                 .putString(KwConfig.KEY_KEYWORDS, "")
                 .apply();
         KwPrefs.invalidate();
-        ConfigPublisher.publish(activity);
         Toast.makeText(activity, "已保存 " + rules.size() + " 条规则，立即生效",
                 Toast.LENGTH_SHORT).show();
     }

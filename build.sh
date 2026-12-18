@@ -9,7 +9,6 @@ SRC="$HERE/app/src/main"
 OUT="$HERE/dist"
 WORK="$HERE/build"
 APK_NAME="wx-antirevoke-${VER:-v1.0}.apk"
-LIBS="$HERE/app/libs/xposed-api-82.jar"
 
 R8_JAR="${R8_JAR:-/root/build-deli/libs/r8.jar}"
 
@@ -20,7 +19,6 @@ say "检查工具链"
 for t in javac keytool aapt zipalign apksigner; do
     command -v "$t" >/dev/null 2>&1 || { echo "缺少命令: $t"; exit 1; }
 done
-[ -f "$LIBS" ] || { echo "缺少 Xposed API：$LIBS"; exit 1; }
 
 # 编译用 android.jar（需要 API 26+ 的 NotificationChannel 等符号）
 ANDROID_JAR="${ANDROID_JAR:-}"
@@ -79,7 +77,7 @@ find "$SRC/java" -name '*.java' > "$WORK/sources.txt"
 echo "$WORK/r/R.java" >> "$WORK/sources.txt"
 javac -encoding UTF-8 --release 8 -nowarn \
     -sourcepath "$SRC/java:$WORK/r" \
-    -classpath "$LIBS:$ANDROID_JAR" \
+    -classpath "$ANDROID_JAR" \
     -d "$WORK/classes" \
     @"$WORK/sources.txt"
 

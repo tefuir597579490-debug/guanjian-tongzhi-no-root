@@ -2,7 +2,6 @@ package com.dsh.wxantirevoke;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,12 +10,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * 拦截到的通知历史。
+ * 拦截到的通知历史（本地持久化，不需要 root）。
  *
- * 方案 B 下，钩子运行在 system_server，无法写本模块的 SharedPreferences，
- * 因此统一存到 **Settings.Global**（system_server 可写、本模块可读）：
- * - 写入：仅 system_server（uid 1000）进行；
- * - 读取：本模块进程读取并展示。
+ * 由 {@link WxNotificationListener} 每捕获一条通知就记一条，供「通知」页展示。
+ * 保留条数由设置页配置：默认 100 条，0 表示不限制（全部保存）。
  */
 public final class KwNotifyStore {
 
@@ -35,43 +32,30 @@ public final class KwNotifyStore {
         }
     }
 
-    /** Settings.Global 键。 */
-    public static final String KEY_GLOBAL = "wxkw_history";
-
     private static final String KEY_ITEMS = "items";
     private static final int MAX_ITEMS = 400;
 
     private KwNotifyStore() {
     }
 
-    /** 是否运行在 system_server（唯一有权限写公共区的一方）。 */
-    private static boolean privileged() {
-        return android.os.Process.myUid() == 1000;
-    }
-
     public static void add(Context context, String title, String body, boolean hit) {
-        if (context == null || !privileged()) {
-            // 本模块进程不再直接记录，避免与钩子重复/冲突
+        if (context == null) {
             return;
         }
         try {
-            List<Item> list = readGlobal(context);
+            SharedPreferences prefs = prefs(context);
+            List<Item> list = read(prefs);
             list.add(0, new Item(
                     title == null ? "" : title,
                     body == null ? "" : body,
                     System.currentTimeMillis(),
                     hit));
-            int limit = limit(context);
-            if (limit <= 0) {
-                while (list.size() > MAX_ITEMS) {
-                    list.remove(list.size() - 1);
-                }
-            } else {
-                while (list.size() > limit) {
-                    list.remove(list.size() - 1);
-                }
+            int limit = limit(prefs);
+            int cap = limit <= 0 ? MAX_ITEMS : limit;
+            while (list.size() > cap) {
+                list.remove(list.size() - 1);
             }
-            writeGlobal(context, list);
+            write(prefs, list);
         } catch (Throwable ignored) {
             // 记录失败不影响提醒
         }
@@ -81,10 +65,6 @@ public final class KwNotifyStore {
         if (context == null) {
             return new ArrayList<Item>();
         }
-        List<Item> global = readGlobal(context);
-        if (!global.isEmpty()) {
-            return global;
-        }
         return read(prefs(context));
     }
 
@@ -92,21 +72,12 @@ public final class KwNotifyStore {
         if (context == null) {
             return;
         }
-        if (privileged()) {
-            writeGlobal(context, new ArrayList<Item>());
-        } else {
-            // 本模块进程没有 WRITE_SECURE_SETTINGS，交给 system_server 清理
-            SysAlert.broadcastClearHistory(context);
-        }
+        prefs(context).edit().remove(KEY_ITEMS).apply();
     }
 
     public static int limit(Context context) {
-        try {
-            if (privileged()) {
-                return limitGlobal(context);
-            }
-        } catch (Throwable ignored) {
-            // 落到本地读取
+        if (context == null) {
+            return KwConfig.DEFAULT_HISTORY_LIMIT;
         }
         return limit(prefs(context));
     }
@@ -117,80 +88,17 @@ public final class KwNotifyStore {
         }
         SharedPreferences prefs = prefs(context);
         prefs.edit().putInt(KwConfig.KEY_HISTORY_LIMIT, limit).apply();
-        ConfigPublisher.publish(context);
         if (limit <= 0) {
             return;
         }
-        List<Item> list = list(context);
+        List<Item> list = read(prefs);
         while (list.size() > limit) {
             list.remove(list.size() - 1);
         }
-        if (privileged()) {
-            writeGlobal(context, list);
-        } else {
-            write(prefs, list);
-        }
+        write(prefs, list);
     }
 
-    // ---------------- 公共区（Settings.Global） ----------------
-
-    private static List<Item> readGlobal(Context context) {
-        ArrayList<Item> list = new ArrayList<Item>();
-        try {
-            String json = Settings.Global.getString(
-                    context.getContentResolver(), KEY_GLOBAL);
-            if (json == null || json.trim().isEmpty()) {
-                return list;
-            }
-            JSONArray array = new JSONArray(json);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject obj = array.optJSONObject(i);
-                if (obj != null) {
-                    list.add(new Item(
-                            obj.optString("t", ""),
-                            obj.optString("b", ""),
-                            obj.optLong("ts", 0L),
-                            obj.optBoolean("h", false)));
-                }
-            }
-        } catch (Throwable ignored) {
-            // 解析失败返回空
-        }
-        return list;
-    }
-
-    private static void writeGlobal(Context context, List<Item> list) {
-        JSONArray array = new JSONArray();
-        try {
-            for (Item item : list) {
-                JSONObject obj = new JSONObject();
-                obj.put("t", item.title);
-                obj.put("b", item.body);
-                obj.put("ts", item.time);
-                obj.put("h", item.hit);
-                array.put(obj);
-            }
-            Settings.Global.putString(context.getContentResolver(),
-                    KEY_GLOBAL, array.toString());
-        } catch (Throwable ignored) {
-            // 忽略
-        }
-    }
-
-    private static int limitGlobal(Context context) {
-        try {
-            de.robv.android.xposed.XSharedPreferences sp =
-                    new de.robv.android.xposed.XSharedPreferences(
-                            KwConfig.MODULE_PKG, KwConfig.PREFS);
-            sp.reload();
-            return sp.getInt(KwConfig.KEY_HISTORY_LIMIT,
-                    KwConfig.DEFAULT_HISTORY_LIMIT);
-        } catch (Throwable t) {
-            return KwConfig.DEFAULT_HISTORY_LIMIT;
-        }
-    }
-
-    // ---------------- 兼容旧版本地存储 ----------------
+    // ---------------- 本地存储 ----------------
 
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(KwConfig.HISTORY_PREFS, 0);
